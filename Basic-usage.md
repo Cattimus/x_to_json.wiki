@@ -1,21 +1,18 @@
 # Basic info
-In order to utilize the library, you will need to `#include` the header file `x_to_json.h`, which is provided in the "include" directory after compilation. If you wish to statically link your program, you will be linking against `x_to_json_static`. If you wish to dynamically link your program, you will be linking against `x_to_json_dynamic`. If you are on windows, a .dll file will be generated along with the associated library files. If you are on linux, a `.so` and a `.a` file will be generated.
+In order to utilize the library, you will need to `#include` the header file `x_to_json.h`, which is provided in the "include" directory after compilation. If you wish to statically link your program, you will be linking against `x_to_json_static`. If you wish to dynamically link your program, you will be linking against `x_to_json_dynamic`. See [Build instructions](https://github.com/Cattimus/x_to_json/wiki/Build-instructions) for information on how to build the library from source.
 
-x_to_json introduces 3 classes to help interact with JSON data:
+To see more detailed documentation and exploration of these topics, visit [Advanced usage](https://github.com/Cattimus/x_to_json/wiki/Advanced-usage).
 
-- json_object
-- json_array
-- value
+# Assigning members
+As in JSON, the root object is a `json_object`. This means the first step is to create a `json_object`.
 
-These objects are explored fully in the section "Advanced usage"
+Members will be of type `value`. `value` objects can only be a specific range of types and values. For more information on this, read the 'value' section under [Advanced usage](https://github.com/Cattimus/x_to_json/wiki/Advanced-usage#value). This is important if you are unfamiliar with JSON or have not used any other JSON library implementations before.
 
-# Building JSON
-As in JSON, the root object is a `json_object`. Values can be accessed by using the syntax `root["key"]`. 
+Members can be created and accessed through the same syntax. If you were to create a `json_object` called `root`. You could assign new members to it with the following syntax: `root["key"] = value`
 
-Since the `=` operator has been overloaded for the value class, you may use this simple syntax to assign values to members: `root["key"] = [any valid json value]`. If this value does not exist, it will be created after a line like that. If the value already exists, it will be overwritten. You may also chain this syntax to access sub-members like so: `root["user"]["ID"] = [any valid json value]`.
+Nested JSON objects and arrays may only have the type `json_object*` or `json_array*`. This is because copy-by-value requires copying ALL sub-objects by value and can lead to massive performance overhead. The following are examples of how to assign members:
 
-Nested JSON objects and arrays may only have the type `json_object*` or `json_array*`. This is because copy-by-value requires copying ALL sub-objects by value and can lead to massive performance overhead. The proper syntax for creating a nested object is as follows:
-```
+```c++
 root["user"] = new json_object();
 root["user"]["id"] = 1234567;
 root["user"]["enabled"] = true;
@@ -26,9 +23,34 @@ arr.add(1234567);
 root["likes"] = arr;
 ```
 
-A `json_object` may be converted to a string (to be saved to a file for instance) using the `to_string()` member function. If you wish for your JSON to be properly formatted to be human readable, use the `beautify_json()` function defined in `x_to_json.h`. This will format your JSON string to be indented with 4 spaces when appropriate. By default the result of `to_string()` will be a properly formatted JSON string with no indentation.
+# Accessing members
 
-# Parsing JSON
-To parse JSON, pass any valid json string to the constructor of `json_object`. This will attempt to parse the string and create an object that contains the data. Ex: `json_object root([json_string])`.
+Members are accessed in a similar way to the section above. One key difference is that when you are accessing rather than assigning, an explicit typecast is required. Here is a series of examples for how to access data:
+```c++
+int64_t user_id = (int64_t)root["user"]["id"];
 
-To access members of the json object, use the `[]` operator. This may be chained to access sub-elements like so: `root["user"]["ID"]`. You will need to manually check the type and cast to the resulting value if you wish to be secure. The two most worrying objects to cast to are `json_object*` and `json_array` because they contain logic, not just data. You may build on top of this parsed JSON using the methods in the section above if you desire.
+string username = root["user"]["name"].to_string();
+
+cout << "User specifier is: " << root["user"]["specifier"];
+
+json_array* arr = NULL;
+if(root["user"]["likes"].is_array())
+{
+    arr = root["user"]["likes"];
+}
+
+json_object* obj = NULL;
+if(root["user"]["friends"].is_object())
+{
+    obj = root["user"]["friends"];
+}
+```
+
+### Note:
+It is **EXTREMELY IMPORTANT** to always check the type of the `value` object before casting to `json_object*` or `json_array*` as shown above.  Since the `json_object` and `json_array` classes contain logic as well as data, failure to check for the correct type may result in arbitrary code execution if the error is not caught in an exception. x_to_json makes a large effort to prevent this kind of error, but it is not guaranteed to be impossible. 
+
+# Printing to console
+Every object provided by x_to_json contains a built-in `to_string()` member function as well as an overloaded `<<` operator. If you wish to print a member for debug, the syntax is simply `printf("%s\n", root["key"].to_string())` or `cout << root["key"]`. The latter method is recommended for simplicity.
+
+# Writing to file and formatting
+In order to produce a valid JSON string, you should use the `to_string()` function from a `json_object`. Provided the object is properly constructed, the resulting output string should be valid JSON. This string can be written directly to a file. If you wish to format the resulting JSON file, use the `beautify_json()` function provided in `x_to_json.h`.
