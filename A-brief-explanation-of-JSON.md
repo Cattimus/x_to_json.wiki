@@ -8,7 +8,7 @@ There are essentially 3 different elements that make up JSON. These elements are
 - Arrays
 - Values
 
-A **JSON object** is enclosed by curly braces `{}` and contains an unordered collection of key:value pairs separated by commas. The order in which these key:value pairs has no significance to the actual data. Elements are accessed by the key value preceding them. The outermost element of a JSON file will always be a JSON object.
+A **JSON object** is enclosed by curly braces `{}` and contains an unordered collection of key:value pairs separated by commas. The order in which these key:value pairs appear has no significance to the actual data. Elements are accessed by the key value preceding them. The outermost element of a JSON file will always be a JSON object.
 
 This is an example of a JSON object:
 ```
