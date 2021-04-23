@@ -1,0 +1,1 @@
+[A brief explanation of JSON](https://github.com/Cattimus/x_to_json/wiki/A-brief-explanation-of-JSON)
