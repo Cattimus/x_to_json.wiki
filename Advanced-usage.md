@@ -21,6 +21,12 @@ Another method of assigning to a value object is by using the provided construct
 
 `root["key"] = new value([valid json value])`
 
+### Null types:
+
+If you wish to have a null type, simply use a new `value` with an empty constructor like so:
+
+`root["empty"] = new value()`
+
 ### Type checking:
 Since the data held in a `value` object is unknown to the compiler, it is necessary to store the type internally. This is accomplished using the enum described above. There are two primary ways to check type:
 
