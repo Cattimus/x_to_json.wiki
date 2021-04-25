@@ -18,7 +18,7 @@ root["user"]["id"] = 1234567;
 root["user"]["enabled"] = true;
 
 json_array* arr = new json_array();
-arr.add(1234567);
+arr->add(1234567);
 
 root["likes"] = arr;
 ```
